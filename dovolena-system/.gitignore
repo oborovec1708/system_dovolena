@@ -15,7 +15,6 @@ __pycache__/
 .env
 .env.local
 .env.prod
-# Výjimka: šablonu chceme na Gitu zachovat
 !.env.example
 
 # ==========================================
@@ -35,14 +34,14 @@ app/data/*.db
 htmlcov/
 
 # ==========================================
-# IDE a editory (Cursor, VS Code, PyCharm)
+# IDE a editory
 # ==========================================
 .vscode/
 .idea/
 *.swp
 
 # ==========================================
-# Systémové soubory (macOS, Windows)
+# Systémové soubory
 # ==========================================
 .DS_Store
 Thumbs.db
