@@ -24,8 +24,8 @@ Postupujte podle těchto kroků pro spuštění vývojového prostředí na vaš
 
 ### 1. Stažení repozitáře (Clone)
 
-git clone https://github.com/vaseuzivatelskejmeno/nazev-repozitare.git
-cd nazev-repozitare
+git clone https://github.com/oborovec1708/system_dovolena.git
+cd system_dovolena
 
 ### 2. Nastavení virtuálního prostředí
 
