@@ -6,10 +6,10 @@ services:
     container_name: dovolena-app
     restart: unless-stopped
     ports:
-      - "8001:8000" # Tvůj web bude dostupný na portu 8001
+      - "8001:8000"
     env_file:
       - .env
     volumes:
-      - .:/app # Propojí kód na serveru s kódem v kontejneru (dobré pro vývoj)
+      - .:/app
     environment:
       - PYTHONUNBUFFERED=1
