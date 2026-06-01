@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Můj Profil | Systém Dovolených{% endblock %}
+
+{% block main_link %}
+    <a href="/employee/profile" style="margin-right: 20px;">Můj Profil</a>
+{% endblock %}
+
+{% block content %}
+
+    <div class="card-group" style="margin-top: 20px;">
+        
+        <div class="card profile-card"> <div class="profile-header">
+            <img src="/static/images/employee_picture.png" alt="Employee fotka" class="profile-img">
+            <h2>Vítejte, {{ user.name }}</h2>
+        </div>
+        <p class="dashboard-title"> Zaměstnanec</p>
+        <hr> <p>E-mail: {{ user.email }}</p>
+        <h3>Stav Dovolené</h3>
+            {% if user.employment_type == 'half_time' %}
+                <p>Zbývající dovolená: {{ user.remaining_days }} hodin.</p>
+            {% else %}
+                <p>Zbývající dovolená: {{ user.remaining_days }} dní.</p>
+            {% endif %}
+    </div>
+
+        <div class="card">
+            <h3>Podat Novou Žádost</h3>
+            <form method="POST" action="/employee/request_vacation">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                {% if user.employment_type == 'half_time' %}
+                    <div>
+                        <label for="vacation_date">Den dovolené:</label>
+                        <input type="date" id="vacation_date" name="start_date" required>
+                    </div>
+                    <br>
+                    <div>
+                        <label for="vacation_hours">Počet hodin:</label>
+                        <input type="number" id="vacation_hours" name="vacation_hours" min="1" max="8" step="0.5" value="8" required>
+                    </div>
+                    <br>
+                    <input type="hidden" name="vacation_type" value="hours">
+                {% else %}
+                    <div>
+                        <label for="start_date">Datum začátku (včetně):</label>
+                        <input type="date" id="start_date" name="start_date" required>
+                    </div>
+                    <br>
+                    <div>
+                        <label for="end_date">Datum konce (včetně):</label>
+                        <input type="date" id="end_date" name="end_date" required>
+                    </div>
+                    <br>
+                    <div>
+                        <label>Typ dovolené:</label>
+                        <input type="radio" id="days" name="vacation_type" value="days" checked>
+                        <label for="days" style="display: inline; margin-right: 20px;">Celý den</label>
+                        <input type="radio" id="half_day" name="vacation_type" value="half_day">
+                        <label for="half_day" style="display: inline;">Půl dne</label>
+                    </div>
+                {% endif %}
+                <br>
+                <button type="submit">Odeslat žádost</button>
+            </form>
+        </div>
+    
+    </div> 
+    
+    <div class="card">
+        <h3>Historie Žádostí</h3>
+        
+        <div class="table-responsive">
+            {% if history %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Od</th>
+                            <th>Do</th>
+                            {% if user.employment_type == 'half_time' %}
+                                <th>Hodiny</th>
+                            {% else %}
+                                <th>Počet</th>
+                            {% endif %}
+                            <th>Stav</th>
+                            <th>Akce</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in history %}
+                        <tr>
+                            <td>{{ req.start_date | date_cz }}</td>
+                            <td>{{ req.end_date | date_cz }}</td>
+                            <td>
+                                {% set unit_display = "h" if user.employment_type == 'half_time' else ("½ dne" if req.vacation_type == 'half_day' else "dní") %}
+                                {{ req.total_days }} {{ unit_display }}
+                            </td>
+                            <td>
+                                {% if req.status == 'Approved' %}
+                                    <strong class="status-approved">Schváleno</strong>
+                                {% elif req.status == 'Rejected' %}
+                                    <strong class="status-rejected">Zamítnuto</strong>
+                                {% else %}
+                                    <strong class="status-pending">Čeká se</strong>
+                                {% endif %}
+                            </td>
+                            <td> 
+                                {% if req.status == 'Pending' %}
+                                    <a href="/employee/edit/{{ req.id }}" 
+                                    class="btn" 
+                                    style="padding: 5px 10px; font-size: 0.9em; text-decoration: none;"
+                                    onclick="event.preventDefault(); showConfirm('Přejete si upravit tuto žádost?').then(ok => { if(ok) window.location.href=this.href; })"
+                                    >Upravit</a>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>Zatím nemáte žádné podané žádosti o dovolenou.</p>
+            {% endif %}
+        </div>
+    </div>
+
+{% endblock %}

@@ -1,0 +1,48 @@
+# ==========================================
+# Prostředí a Python cache
+# ==========================================
+venv/
+.venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# ==========================================
+# Tajná data a lokální konfigurace
+# ==========================================
+.env
+.env.local
+.env.prod
+# Výjimka: šablonu chceme na Gitu zachovat
+!.env.example
+
+# ==========================================
+# Databáze
+# ==========================================
+*.db
+*.db-journal
+*.sqlite3
+app/data/*.db
+
+# ==========================================
+# Logy a dočasné soubory
+# ==========================================
+*.log
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ==========================================
+# IDE a editory (Cursor, VS Code, PyCharm)
+# ==========================================
+.vscode/
+.idea/
+*.swp
+
+# ==========================================
+# Systémové soubory (macOS, Windows)
+# ==========================================
+.DS_Store
+Thumbs.db

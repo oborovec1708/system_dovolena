@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Záznam Dovolených{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/style.css') }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css">
+    <style>
+        /* Přepsání výchozích stylů Choices.js */
+        .choices[data-type*="select-one"] {
+            display: block;
+            width: 100%;
+        }
+        .choices[data-type*="select-one"] .choices__inner {
+            background-color: var(--color-secondary) !important;
+            border: 1px solid var(--border-color) !important;
+            border-radius: 6px !important;
+            padding: 10px !important;
+            min-height: auto !important;
+            height: auto !important;
+        }
+        .choices[data-type*="select-one"] .choices__button {
+            display: none;
+        }
+    </style>
+    <!-- <link rel="icon" type="image/x-icon" href="{{ url_for('static', path='/images/favicon.ico') }}"> -->
+</head>
+<body>
+    
+    <div class="header">
+        <div class="logo-container">
+            {% set home_url = "/" %}
+            {% if request.cookies.get('access_token') %}
+                {% if request.url.path.startswith('/super_admin') %}
+                    {% set home_url = "/super_admin" %}
+                {% elif request.url.path.startswith('/admin') %}
+                    {% set home_url = "/admin" %}
+                {% else %}
+                    {% set home_url = "/employee/profile" %}
+                {% endif %}
+            {% endif %}
+
+            <a href="{{ home_url }}">
+                <!--<img src="{{ url_for('static', path='/images/logo-kovarna.png') }}" alt="Logo Kovárna" class="header-logo">-->
+            </a>
+        </div>
+    </div>
+    
+    <div class="nav">
+        
+        <div>
+            {% if hide_logout is not defined or not hide_logout %}
+                <a href="/logout" class="logout-btn">Odhlásit se</a>
+            {% endif %}
+        </div>
+        
+    </div>
+    
+    <div class="container">
+        
+        {% set error_msg = request.query_params.get('error') %}
+        {% set success_msg = request.query_params.get('success') %}
+
+        {% if error_msg %}
+            <script>
+                document.addEventListener('DOMContentLoaded', () => {
+                    showToast("{{ error_msg | replace('_', ' ') }}", "error");
+                });
+            </script>
+        {% endif %}
+        {% if success_msg %}
+            <script>
+                document.addEventListener('DOMContentLoaded', () => {
+                    showToast("{{ success_msg | replace('_', ' ') }}", "success");
+                });
+            </script>
+        {% endif %}
+        
+        {% block content %}
+        {% endblock %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
+    <script src="{{ url_for('static', path='/js/app.js') }}"></script>
+    <script>
+        // Inicializuj Choices.js na všech selectech při loadování stránky
+        document.addEventListener('DOMContentLoaded', function() {
+            const selects = document.querySelectorAll('select');
+            selects.forEach(select => {
+                new Choices(select, {
+                    itemSelectText: 'Klikni pro výběr',
+                    noResultsText: 'Žádné výsledky',
+                    noChoicesText: 'Žádné volby',
+                    searchPlaceholderValue: 'Hledat...',
+                });
+            });
+        });
+    </script>
+</body>
+</html>
